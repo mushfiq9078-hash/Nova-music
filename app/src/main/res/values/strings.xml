@@ -1,0 +1,80 @@
+<resources>
+    <string name="app_name">Nova Music</string>
+    <string name="brand_wordmark">NOVA MUSIC</string>
+    <string name="cd_open_menu">Open menu</string>
+    <string name="cd_close_menu">Close menu</string>
+    <string name="cd_open_playlist">Open playlist</string>
+    <string name="cd_close_wizard">Close Add Music wizard</string>
+    <string name="cd_nova_logo">Nova Music logo</string>
+    <string name="cd_album_disc">Spinning music disc</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_restart">Restart track</string>
+    <string name="cd_loop_on">Loop enabled</string>
+    <string name="cd_loop_off">Loop disabled</string>
+    <string name="cd_previous_track">Previous track</string>
+    <string name="cd_next_track">Next track</string>
+    <string name="cd_delete_track">Delete track</string>
+    <string name="cd_remove_cover">Remove selected cover image</string>
+    <string name="cd_selected_cover">Selected song cover image</string>
+
+    <!-- Menu -->
+    <string name="menu_add_music">New Music</string>
+    <string name="menu_add_music_desc">Import a local audio file</string>
+    <string name="menu_tracks_count_zero">0 tracks</string>
+    <string name="menu_tracks_count_one">1 track</string>
+    <string name="menu_tracks_count_many">%1$d tracks</string>
+
+    <!-- Player -->
+    <string name="status_playing">PLAYING</string>
+    <string name="status_paused">PAUSED</string>
+    <string name="status_ready">READY</string>
+    <string name="status_looping">LOOPING</string>
+    <string name="empty_title">No Music Added Yet</string>
+    <string name="empty_subtitle">Open the 3-line menu (≡) and tap + New Music.</string>
+    <string name="hint_add_from_menu">Open the 3-line menu (≡) and tap + New Music.</string>
+    <string name="action_restart">Restart</string>
+    <string name="action_loop">Loop</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="library_box_title">My Music</string>
+    <string name="permission_audio_required_dialog_title">File Permission Needed</string>
+    <string name="permission_audio_required_dialog_body">Allow Music and audio access in Settings to add local songs.</string>
+    <string name="permission_audio_denied_snackbar">Audio permission is required to add music.</string>
+    <string name="action_open_settings">Settings</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="error_playback_failed">Could not play this audio file. Please pick a supported format.</string>
+    <string name="error_file_copy_failed">Could not read the selected file.</string>
+
+    <!-- Add Music Wizard -->
+    <string name="wizard_title">Add Music</string>
+    <string name="wizard_step_indicator">STEP %1$02d / 03</string>
+    <string name="wizard_step1_heading">Select Audio File</string>
+    <string name="wizard_step1_subtitle">Choose an MP3, WAV, M4A, FLAC, or OGG file from your device storage.</string>
+    <string name="wizard_step1_pick_button">Choose Audio File</string>
+    <string name="wizard_step1_change_button">Change File</string>
+    <string name="wizard_step1_empty_label">No audio selected</string>
+    <string name="wizard_step1_empty_hint">Tap below to browse local storage</string>
+    <string name="wizard_step1_required_error">Please select an audio file before continuing.</string>
+
+    <string name="wizard_step2_heading">Name This Track</string>
+    <string name="wizard_step2_subtitle">Enter the title that will appear on your player and playlist.</string>
+    <string name="wizard_step2_label">Song Name</string>
+    <string name="wizard_step2_placeholder">Enter song title</string>
+    <string name="wizard_step2_required_error">Song name is required to continue.</string>
+    <string name="wizard_step2_file_chip">Source: %1$s</string>
+
+    <string name="wizard_step3_heading">Add Song Artwork</string>
+    <string name="wizard_step3_subtitle">Pick a JPG or PNG image for the spinning disc. This step is optional.</string>
+    <string name="wizard_step3_pick_button">Choose Image</string>
+    <string name="wizard_step3_change_button">Change Image</string>
+    <string name="wizard_step3_remove_button">Remove</string>
+    <string name="wizard_step3_preview_label">Disc Preview</string>
+    <string name="wizard_step3_default_hint">Skipping uses the Nova Music logo.</string>
+    <string name="wizard_saving">Adding to playlist…</string>
+
+    <string name="action_back">Back</string>
+    <string name="action_next">Next</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_done">Done</string>
+</resources>

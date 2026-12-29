@@ -1,0 +1,6 @@
+{
+  "name": "Nova Music",
+  "description": "Minimalist local Android music player with a dynamic white and red spinning disc interface, step-by-step Add Music wizard, and automatic playlist playback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
