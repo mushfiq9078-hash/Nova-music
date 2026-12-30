@@ -9,6 +9,8 @@ import com.example.data.SelectedAudioMetadata
 import com.example.data.TrackEntity
 import com.example.player.NovaPlaybackEngine
 import com.example.player.PlaybackSnapshot
+import com.example.player.PreviewAudioPlayer
+import com.example.player.PreviewPlaybackState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,6 +39,8 @@ data class AddMusicWizardState(
     val error: WizardError = WizardError.NONE,
     val isInspectingAudio: Boolean = false,
     val isSaving: Boolean = false,
+    val deviceSongs: List<SelectedAudioMetadata> = emptyList(),
+    val isLoadingDeviceSongs: Boolean = false,
 )
 
 class NovaMusicViewModel(application: Application) : AndroidViewModel(application) {
@@ -51,6 +55,14 @@ class NovaMusicViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val _wizardState = MutableStateFlow(AddMusicWizardState())
     val wizardState: StateFlow<AddMusicWizardState> = _wizardState.asStateFlow()
+
+    private val previewPlayer = PreviewAudioPlayer(
+        context = application,
+        onPreviewError = {
+            engine.emitEvent(application.getString(R.string.error_playback_failed))
+        },
+    )
+    val previewPlayback: StateFlow<PreviewPlaybackState> = previewPlayer.state
 
     /**
      * Immediately writes the active track ID, current position, and loop toggle to disk.
@@ -80,11 +92,63 @@ class NovaMusicViewModel(application: Application) : AndroidViewModel(applicatio
     // --- Add Music Wizard Flow ---
 
     fun openAddMusicWizard() {
-        _wizardState.value = AddMusicWizardState(isOpen = true, step = WizardStep.SELECT_AUDIO)
+        previewPlayer.stop()
+        _wizardState.value = AddMusicWizardState(
+            isOpen = true,
+            step = WizardStep.SELECT_AUDIO,
+            isLoadingDeviceSongs = true,
+        )
+        refreshDeviceSongs()
+    }
+
+    fun refreshDeviceSongs() {
+        _wizardState.update { it.copy(isLoadingDeviceSongs = true) }
+        viewModelScope.launch {
+            val songs = repository.loadDeviceAudioFiles()
+            _wizardState.update { current ->
+                current.copy(
+                    deviceSongs = songs,
+                    isLoadingDeviceSongs = false,
+                )
+            }
+        }
+    }
+
+    fun onDeviceSongTappedForPreview(song: SelectedAudioMetadata) {
+        engine.pauseIfPlaying()
+        previewPlayer.toggleOrPlay(song.uri)
+        _wizardState.update { current ->
+            current.copy(
+                selectedAudio = song,
+                songTitle = if (current.selectedAudio?.uri != song.uri) {
+                    song.suggestedTitle
+                } else {
+                    current.songTitle.ifBlank { song.suggestedTitle }
+                },
+                error = WizardError.NONE,
+            )
+        }
+    }
+
+    fun onDeviceSongUploadClicked(song: SelectedAudioMetadata) {
+        previewPlayer.stop()
+        _wizardState.update { current ->
+            current.copy(
+                selectedAudio = song,
+                songTitle = if (current.selectedAudio?.uri != song.uri) {
+                    song.suggestedTitle
+                } else {
+                    current.songTitle.ifBlank { song.suggestedTitle }
+                },
+                step = WizardStep.SONG_NAME,
+                error = WizardError.NONE,
+            )
+        }
     }
 
     fun closeAddMusicWizard() {
         if (_wizardState.value.isSaving) return
+        previewPlayer.stop()
         _wizardState.value = AddMusicWizardState(isOpen = false)
     }
 
@@ -151,6 +215,7 @@ class NovaMusicViewModel(application: Application) : AndroidViewModel(applicatio
                 if (current.selectedAudio == null) {
                     _wizardState.update { it.copy(error = WizardError.AUDIO_REQUIRED) }
                 } else {
+                    previewPlayer.stop()
                     _wizardState.update {
                         it.copy(step = WizardStep.SONG_NAME, error = WizardError.NONE)
                     }
@@ -210,6 +275,7 @@ class NovaMusicViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     override fun onCleared() {
+        previewPlayer.stop()
         savePlaybackMemory()
         super.onCleared()
         // Do NOT release the shared NovaPlaybackEngine here so background playback keeps running.

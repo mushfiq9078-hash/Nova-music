@@ -1,9 +1,11 @@
 package com.example.data
 
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,6 +24,118 @@ data class SelectedAudioMetadata(
 )
 
 object MediaFileHelper {
+
+    suspend fun loadDeviceAudioFiles(context: Context): List<SelectedAudioMetadata> =
+        withContext(Dispatchers.IO) {
+            val results = mutableListOf<SelectedAudioMetadata>()
+            val projection = arrayOf(
+                MediaStore.Audio.Media._ID,
+                MediaStore.Audio.Media.TITLE,
+                MediaStore.Audio.Media.DISPLAY_NAME,
+                MediaStore.Audio.Media.ARTIST,
+                MediaStore.Audio.Media.DURATION,
+                MediaStore.Audio.Media.SIZE,
+                MediaStore.Audio.Media.MIME_TYPE,
+            )
+            val selection = "${MediaStore.Audio.Media.DURATION} >= ? OR ${MediaStore.Audio.Media.SIZE} >= ?"
+            val selectionArgs = arrayOf("1000", "16384")
+            val sortOrder = "${MediaStore.Audio.Media.DATE_ADDED} DESC"
+
+            try {
+                context.contentResolver.query(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    projection,
+                    selection,
+                    selectionArgs,
+                    sortOrder,
+                )?.use { cursor ->
+                    val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+                    val titleCol = cursor.getColumnIndex(MediaStore.Audio.Media.TITLE)
+                    val nameCol = cursor.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
+                    val artistCol = cursor.getColumnIndex(MediaStore.Audio.Media.ARTIST)
+                    val durCol = cursor.getColumnIndex(MediaStore.Audio.Media.DURATION)
+                    val sizeCol = cursor.getColumnIndex(MediaStore.Audio.Media.SIZE)
+                    val mimeCol = cursor.getColumnIndex(MediaStore.Audio.Media.MIME_TYPE)
+
+                    while (cursor.moveToNext()) {
+                        val id = cursor.getLong(idCol)
+                        val contentUri = ContentUris.withAppendedId(
+                            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                            id,
+                        )
+                        val displayName = if (nameCol >= 0 && !cursor.isNull(nameCol)) {
+                            cursor.getString(nameCol).orEmpty()
+                        } else {
+                            ""
+                        }
+                        val rawTitle = if (titleCol >= 0 && !cursor.isNull(titleCol)) {
+                            cursor.getString(titleCol)?.trim().orEmpty()
+                        } else {
+                            ""
+                        }
+                        val artist = if (artistCol >= 0 && !cursor.isNull(artistCol)) {
+                            cursor.getString(artistCol)?.trim()?.takeIf {
+                                it.isNotEmpty() && !it.equals("<unknown>", ignoreCase = true)
+                            }
+                        } else {
+                            null
+                        }
+                        val durationMs = if (durCol >= 0 && !cursor.isNull(durCol)) {
+                            cursor.getLong(durCol).coerceAtLeast(0L)
+                        } else {
+                            0L
+                        }
+                        val sizeBytes = if (sizeCol >= 0 && !cursor.isNull(sizeCol)) {
+                            cursor.getLong(sizeCol).coerceAtLeast(0L)
+                        } else {
+                            0L
+                        }
+                        val mimeType = if (mimeCol >= 0 && !cursor.isNull(mimeCol)) {
+                            cursor.getString(mimeCol)
+                        } else {
+                            null
+                        }
+
+                        val resolvedDisplayName = displayName.ifBlank {
+                            rawTitle.ifBlank { "Audio Track" }
+                        }
+                        val ext = resolvedDisplayName.substringAfterLast('.', missingDelimiterValue = "")
+                            .takeIf { it.isNotBlank() && it.length <= 5 }
+                            ?.uppercase(Locale.US)
+                            ?: mimeToExtension(mimeType)
+
+                        val fallbackTitle = resolvedDisplayName
+                            .substringBeforeLast('.')
+                            .replace('_', ' ')
+                            .replace('-', ' ')
+                            .trim()
+                            .replace(Regex("\\s+"), " ")
+                            .ifBlank { "Untitled Track" }
+
+                        val suggestedTitle = rawTitle.takeIf {
+                            it.isNotBlank() && !it.equals("<unknown>", ignoreCase = true)
+                        } ?: fallbackTitle
+
+                        results.add(
+                            SelectedAudioMetadata(
+                                uri = contentUri,
+                                displayName = resolvedDisplayName,
+                                suggestedTitle = suggestedTitle,
+                                extension = ext,
+                                sizeBytes = sizeBytes,
+                                durationMs = durationMs,
+                                artist = artist,
+                            ),
+                        )
+                    }
+                }
+            } catch (_: SecurityException) {
+                return@withContext emptyList()
+            } catch (_: Exception) {
+                return@withContext results
+            }
+            results
+        }
 
     suspend fun inspectAudioUri(context: Context, uri: Uri): SelectedAudioMetadata =
         withContext(Dispatchers.IO) {

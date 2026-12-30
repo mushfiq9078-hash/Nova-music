@@ -92,6 +92,7 @@ private fun NovaMusicApp(
     val currentTrack by viewModel.currentTrack.collectAsStateWithLifecycle()
     val playback by viewModel.playback.collectAsStateWithLifecycle()
     val wizardState by viewModel.wizardState.collectAsStateWithLifecycle()
+    val previewPlayback by viewModel.previewPlayback.collectAsStateWithLifecycle()
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -249,7 +250,11 @@ private fun NovaMusicApp(
         ) {
             AddMusicWizardScreen(
                 state = wizardState,
+                previewState = previewPlayback,
                 onAudioPicked = viewModel::onAudioFileSelected,
+                onPreviewDeviceSong = viewModel::onDeviceSongTappedForPreview,
+                onUploadDeviceSong = viewModel::onDeviceSongUploadClicked,
+                onRefreshDeviceSongs = viewModel::refreshDeviceSongs,
                 onSongTitleChanged = viewModel::onSongTitleChanged,
                 onCoverPicked = viewModel::onCoverImageSelected,
                 onRemoveCover = viewModel::removeCoverImage,

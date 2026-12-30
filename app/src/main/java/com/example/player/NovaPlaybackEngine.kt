@@ -133,6 +133,14 @@ class NovaPlaybackEngine private constructor(context: Context) {
         }
     }
 
+    fun pauseIfPlaying() {
+        if (playback.value.isPlaying || playback.value.isPreparing) {
+            audioPlayer.pauseIfPlaying()
+            savePlaybackMemory()
+            syncNotification()
+        }
+    }
+
     fun restartTrack() {
         val active = currentTrack.value ?: run {
             _events.tryEmit(appContext.getString(R.string.hint_add_from_menu))

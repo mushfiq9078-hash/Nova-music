@@ -194,6 +194,16 @@ class AudioPlayerManager(
         }
     }
 
+    fun pauseIfPlaying() {
+        val snapshot = _state.value
+        if (snapshot.isPreparing) {
+            pendingAutoPlay = false
+        }
+        if (snapshot.isPlaying) {
+            pauseInternal()
+        }
+    }
+
     fun restart() {
         val player = mediaPlayer ?: return
         val snapshot = _state.value

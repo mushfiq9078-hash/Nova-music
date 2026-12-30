@@ -97,4 +97,16 @@
     <string name="notif_subtitle_looping">NOVA MUSIC • Looping</string>
     <string name="notif_subtitle_paused">NOVA MUSIC • Paused</string>
     <string name="notif_time_zero">00:00</string>
+
+    <!-- Step 1 Device Music Browser -->
+    <string name="wizard_device_music_title">All Device Music</string>
+    <string name="wizard_device_music_count_one">1 song</string>
+    <string name="wizard_device_music_count_many">%1$d songs</string>
+    <string name="wizard_device_music_scanning">Loading music from your phone…</string>
+    <string name="wizard_device_music_empty">No local audio files found. Tap Choose Audio File above.</string>
+    <string name="wizard_device_music_refresh_cd">Refresh device music list</string>
+    <string name="wizard_device_music_upload">Upload</string>
+    <string name="wizard_device_music_upload_cd">Select and continue to name and cover logo</string>
+    <string name="wizard_device_music_preview_playing">Playing preview</string>
+    <string name="wizard_device_music_preview_paused">Preview paused</string>
 </resources>

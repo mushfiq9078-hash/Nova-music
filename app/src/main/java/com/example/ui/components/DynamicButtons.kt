@@ -74,7 +74,7 @@ import kotlinx.coroutines.launch
  * Shared drifting crimson liquid gradient brush that smoothly glides across active buttons.
  */
 @Composable
-private fun rememberLiquidRedBrush(
+fun rememberLiquidRedBrush(
     isEnergized: Boolean,
 ): Brush {
     val shiftTransition = rememberInfiniteTransition(label = "liquid_red")

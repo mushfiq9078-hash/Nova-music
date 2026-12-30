@@ -15,6 +15,9 @@ class TrackRepository(
     suspend fun inspectAudio(uri: Uri): SelectedAudioMetadata =
         MediaFileHelper.inspectAudioUri(context, uri)
 
+    suspend fun loadDeviceAudioFiles(): List<SelectedAudioMetadata> =
+        MediaFileHelper.loadDeviceAudioFiles(context)
+
     suspend fun addTrack(
         audioMetadata: SelectedAudioMetadata,
         title: String,
