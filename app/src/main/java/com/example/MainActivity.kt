@@ -1,6 +1,9 @@
 package com.example
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -38,6 +41,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -99,6 +103,28 @@ private fun NovaMusicApp(
     var showSettingsDialog by remember { mutableStateOf(false) }
     var openWizardOnResumeIfGranted by remember { mutableStateOf(false) }
     var showTutorialOverlay by remember { mutableStateOf(false) }
+    var hasRequestedNotificationPermission by remember { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            viewModel.syncNotification()
+        }
+    }
+
+    val ensureNotificationPermissionIfNeeded: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasRequestedNotificationPermission) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                hasRequestedNotificationPermission = true
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -153,6 +179,13 @@ private fun NovaMusicApp(
         }
     }
 
+    // Ask once for notification permission on Android 13+ as soon as playback starts
+    LaunchedEffect(playback.isPlaying) {
+        if (playback.isPlaying) {
+            ensureNotificationPermissionIfNeeded()
+        }
+    }
+
     val handleNewMusicClick: () -> Unit = {
         coroutineScope.launch { drawerState.close() }
         if (AudioPermissionHelper.hasAudioPermission(context)) {
@@ -190,11 +223,20 @@ private fun NovaMusicApp(
                 onOpenMenu = {
                     coroutineScope.launch { drawerState.open() }
                 },
-                onTogglePlayPause = viewModel::togglePlayPause,
-                onRestart = viewModel::restartTrack,
+                onTogglePlayPause = {
+                    ensureNotificationPermissionIfNeeded()
+                    viewModel.togglePlayPause()
+                },
+                onRestart = {
+                    ensureNotificationPermissionIfNeeded()
+                    viewModel.restartTrack()
+                },
                 onToggleLoop = viewModel::toggleLoop,
                 onSeek = viewModel::seekTo,
-                onSelectTrack = viewModel::playTrack,
+                onSelectTrack = { track ->
+                    ensureNotificationPermissionIfNeeded()
+                    viewModel.playTrack(track)
+                },
                 onDeleteTrack = viewModel::deleteTrack,
             )
         }

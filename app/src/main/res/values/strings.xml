@@ -89,4 +89,12 @@
     <string name="action_next">Next</string>
     <string name="action_skip">Skip</string>
     <string name="action_done">Done</string>
+
+    <!-- Notification Shade Music Player -->
+    <string name="notif_channel_name">Music Playback</string>
+    <string name="notif_channel_desc">Shows playback controls for the currently playing song in the notification shade.</string>
+    <string name="notif_subtitle_playing">NOVA MUSIC • Playing</string>
+    <string name="notif_subtitle_looping">NOVA MUSIC • Looping</string>
+    <string name="notif_subtitle_paused">NOVA MUSIC • Paused</string>
+    <string name="notif_time_zero">00:00</string>
 </resources>

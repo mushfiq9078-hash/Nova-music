@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Soft dynamic crimson outer glow matching blueprint -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#1AE60023" />
+        </shape>
+    </item>
+    <!-- Dynamic white card surface with subtle warm blush gradient -->
+    <item
+        android:bottom="1.5dp"
+        android:left="1.5dp"
+        android:right="1.5dp"
+        android:top="1.5dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="18.5dp" />
+            <gradient
+                android:angle="315"
+                android:centerColor="#FFFFFBFC"
+                android:endColor="#FFFFF3F5"
+                android:startColor="#FFFFFFFF"
+                android:type="linear" />
+            <stroke
+                android:width="1dp"
+                android:color="#33E60023" />
+        </shape>
+    </item>
+</layer-list>

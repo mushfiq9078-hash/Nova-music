@@ -1607,9 +1607,330 @@
         max-width: 480px;
       }
     }
+
+    /* Pull-Down Notification Shade Music Player (Blueprint Match) */
+    .shade-pull-handle {
+      position: fixed;
+      top: max(env(safe-area-inset-top, 0px), 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 42;
+      width: 68px;
+      height: 22px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 3px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .shade-pull-bar {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(230, 0, 35, 0.34);
+      box-shadow: 0 0 10px rgba(230, 0, 35, 0.22);
+      transition: transform 0.2s ease, background 0.2s ease, width 0.2s ease;
+    }
+
+    .shade-pull-handle:hover .shade-pull-bar,
+    .shade-pull-handle:active .shade-pull-bar {
+      width: 52px;
+      background: rgba(230, 0, 35, 0.72);
+    }
+
+    .shade-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(26, 11, 14, 0.30);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+
+    .shade-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .shade-sheet {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 85;
+      padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(-110%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      touch-action: none;
+    }
+
+    .shade-sheet.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .shade-sheet.dragging {
+      transition: none;
+    }
+
+    .shade-card {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px 14px 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFFBFC 58%, #FFF2F4 100%);
+      border: 1.5px solid rgba(230, 0, 35, 0.20);
+      box-shadow:
+        0 18px 46px rgba(230, 0, 35, 0.18),
+        0 6px 20px rgba(26, 11, 14, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .shade-disc-wrap {
+      position: relative;
+      flex-shrink: 0;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(230, 0, 35, 0.30) 0%, rgba(230, 0, 35, 0.18) 64%, rgba(230, 0, 35, 0) 76%);
+    }
+
+    .shade-disc-ring {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      padding: 3.5px;
+      background: conic-gradient(#FF1E3C, #E60023, #B3001B, #FF3B57, #E60023, #FF1E3C);
+      box-shadow: 0 0 16px rgba(230, 0, 35, 0.42), 0 4px 10px rgba(26, 11, 14, 0.24);
+    }
+
+    .shade-vinyl {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        conic-gradient(transparent 0deg, rgba(255,255,255,0.22) 34deg, transparent 74deg, transparent 180deg, rgba(255,255,255,0.18) 216deg, transparent 254deg),
+        repeating-radial-gradient(circle at center, #1C0C0F 0px, #1C0C0F 2px, #0C0507 2px, #0C0507 4px);
+      will-change: transform;
+    }
+
+    .shade-disc-label {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1.5px solid #E60023;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shade-disc-label img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .shade-spindle-ring {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .shade-spindle-dot {
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 1px #1A0B0E;
+    }
+
+    .shade-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .shade-title {
+      width: 100%;
+      text-align: center;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #1A0B0E;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+
+    .shade-sub {
+      width: 100%;
+      text-align: center;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #5E474B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shade-controls {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .shade-sec-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(26, 11, 14, 0.06);
+      color: #1A0B0E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
+    }
+
+    .shade-sec-btn:active {
+      transform: scale(0.91);
+    }
+
+    .shade-sec-btn.active {
+      background: #FFE5E8;
+      color: #E60023;
+      box-shadow: inset 0 0 0 1px rgba(230, 0, 35, 0.35);
+    }
+
+    .shade-play-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, #FF1E3C 0%, #B3001B 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.18), 0 8px 18px rgba(230, 0, 35, 0.38);
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+
+    .shade-play-btn:active {
+      transform: scale(0.92);
+    }
+
+    .shade-progress-wrap {
+      width: 100%;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .shade-seek {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #E60023 0%, #FF1E3C var(--shade-pct, 0%), #EEDADB var(--shade-pct, 0%), #EEDADB 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .shade-seek::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #E60023;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 5px rgba(230, 0, 35, 0.45);
+    }
+
+    .shade-times {
+      display: flex;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: #5E474B;
+    }
+
+    .shade-swipe-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px dashed rgba(230, 0, 35, 0.38);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #5E474B;
+      box-shadow: 0 4px 12px rgba(26, 11, 14, 0.08);
+    }
+
+    @media (max-width: 370px) {
+      .shade-card { gap: 10px; padding: 12px; }
+      .shade-disc-wrap { width: 80px; height: 80px; }
+      .shade-disc-ring { width: 72px; height: 72px; }
+      .shade-disc-label { width: 28px; height: 28px; }
+      .shade-controls { gap: 5px; }
+      .shade-sec-btn { width: 31px; height: 31px; }
+      .shade-play-btn { width: 40px; height: 40px; }
+    }
   </style>
 </head>
 <body>
+  <button id="shadePullHandle" class="shade-pull-handle" type="button" aria-label="Pull down notification player">
+    <span class="shade-pull-bar"></span>
+  </button>
+
   <div class="bg-aura">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -1728,6 +2049,55 @@
       </section>
     </main>
   </div>
+
+  <!-- Pull-Down Notification Shade Music Player (No X Button — Swipe Up to Dismiss) -->
+  <div id="shadeBackdrop" class="shade-backdrop"></div>
+  <section id="shadeSheet" class="shade-sheet" aria-label="Notification music player" aria-hidden="true">
+    <div class="shade-card">
+      <div class="shade-disc-wrap">
+        <div class="shade-disc-ring">
+          <div id="shadeVinyl" class="shade-vinyl">
+            <div class="shade-disc-label">
+              <img id="shadeDiscImg" alt="Track artwork" src="" />
+            </div>
+            <div class="shade-spindle-ring"><div class="shade-spindle-dot"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shade-body">
+        <div id="shadeTitle" class="shade-title">NOVA MUSIC</div>
+        <div id="shadeSub" class="shade-sub">NOVA MUSIC • Ready</div>
+
+        <div class="shade-controls">
+          <button id="shadePrevBtn" class="shade-sec-btn" type="button" aria-label="Previous track">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button id="shadeLoopBtn" class="shade-sec-btn" type="button" aria-label="Toggle loop">
+            <svg id="shadeLoopIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+          <button id="shadePlayBtn" class="shade-play-btn" type="button" aria-label="Play or pause">
+            <svg id="shadePlayIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+          </button>
+          <button id="shadeRestartBtn" class="shade-sec-btn" type="button" aria-label="Restart song">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button id="shadeNextBtn" class="shade-sec-btn" type="button" aria-label="Next track">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+          </button>
+        </div>
+
+        <div class="shade-progress-wrap">
+          <input id="shadeSeek" type="range" class="shade-seek" min="0" max="100" value="0" step="0.1" aria-label="Notification seek position" />
+          <div class="shade-times">
+            <span id="shadeTimeCur">00:00</span>
+            <span id="shadeTimeDur">00:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="shadeSwipePill" class="shade-swipe-pill">Swipe up to dismiss</div>
+  </section>
 
   <!-- Minimal 3-Line Navigation Drawer -->
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
@@ -2123,13 +2493,278 @@
         } else {
           statusChip.textContent = "PAUSED";
         }
+        syncMediaSession();
+        if (typeof syncNotificationShade === "function") syncNotificationShade();
       }
+
+      let mediaSessionTrackKey = "";
+      function syncMediaSession() {
+        if (!("mediaSession" in navigator)) return;
+        const active = getActiveTrack();
+        try {
+          if (!active) {
+            mediaSessionTrackKey = "";
+            navigator.mediaSession.metadata = null;
+            navigator.mediaSession.playbackState = "none";
+            return;
+          }
+          const artSrc = getCoverSrc(active);
+          const key = `${active.id}|${active.title}|${artSrc.length}|${isLooping}`;
+          if (key !== mediaSessionTrackKey) {
+            mediaSessionTrackKey = key;
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: active.title.toUpperCase(),
+              artist: isLooping ? "NOVA MUSIC • Looping" : "NOVA MUSIC",
+              album: "Nova Music",
+              artwork: [
+                { src: artSrc, sizes: "256x256" },
+                { src: artSrc, sizes: "512x512" },
+              ],
+            });
+          }
+          navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
+        } catch (_) {}
+      }
+
+      function syncMediaSessionPosition(cur, dur) {
+        if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
+        if (!isFinite(dur) || dur <= 0) return;
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: dur,
+            playbackRate: isPlaying ? 1 : 0,
+            position: Math.min(Math.max(0, cur), dur),
+          });
+        } catch (_) {}
+      }
+
+      if ("mediaSession" in navigator) {
+        const safeSetHandler = (action, fn) => {
+          try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
+        };
+        safeSetHandler("play", () => {
+          const active = getActiveTrack();
+          if (!active) return;
+          if (!audioEl.src) loadTrack(active, true, 0);
+          else audioEl.play().catch(() => {});
+        });
+        safeSetHandler("pause", () => {
+          audioEl.pause();
+        });
+        safeSetHandler("previoustrack", () => {
+          if (tracks.length === 0) return;
+          const idx = Math.max(0, tracks.findIndex((t) => t.id === activeTrackId));
+          const prevIdx = idx - 1 < 0 ? tracks.length - 1 : idx - 1;
+          loadTrack(tracks[prevIdx], true, 0);
+        });
+        safeSetHandler("nexttrack", () => {
+          if (tracks.length === 0) return;
+          const idx = Math.max(0, tracks.findIndex((t) => t.id === activeTrackId));
+          loadTrack(tracks[(idx + 1) % tracks.length], true, 0);
+        });
+        safeSetHandler("seekto", (details) => {
+          if (details && isFinite(details.seekTime)) {
+            audioEl.currentTime = Math.max(0, details.seekTime);
+            updateProgressUI();
+            saveMemory();
+          }
+        });
+        safeSetHandler("seekbackward", (details) => {
+          const skip = (details && details.seekOffset) || 10;
+          audioEl.currentTime = Math.max(0, (audioEl.currentTime || 0) - skip);
+          updateProgressUI();
+          saveMemory();
+        });
+        safeSetHandler("seekforward", (details) => {
+          const skip = (details && details.seekOffset) || 10;
+          const dur = isFinite(audioEl.duration) ? audioEl.duration : (getActiveTrack()?.durationSec || 0);
+          audioEl.currentTime = dur > 0 ? Math.min(dur, (audioEl.currentTime || 0) + skip) : (audioEl.currentTime || 0) + skip;
+          updateProgressUI();
+          saveMemory();
+        });
+        safeSetHandler("stop", () => {
+          audioEl.pause();
+          audioEl.currentTime = 0;
+          isPlaying = false;
+          updateIcons();
+          updateProgressUI();
+          saveMemory();
+        });
+      }
+
+      const shadeBackdropEl = $("shadeBackdrop");
+      const shadeSheetEl = $("shadeSheet");
+      const shadePullHandle = $("shadePullHandle");
+      const shadeVinylEl = $("shadeVinyl");
+      const shadeDiscImg = $("shadeDiscImg");
+      const shadeTitleEl = $("shadeTitle");
+      const shadeSubEl = $("shadeSub");
+      const shadePlayBtn = $("shadePlayBtn");
+      const shadePlayIcon = $("shadePlayIcon");
+      const shadeLoopBtn = $("shadeLoopBtn");
+      const shadeLoopIcon = $("shadeLoopIcon");
+      const shadePrevBtn = $("shadePrevBtn");
+      const shadeNextBtn = $("shadeNextBtn");
+      const shadeRestartBtn = $("shadeRestartBtn");
+      const shadeSeek = $("shadeSeek");
+      const shadeTimeCur = $("shadeTimeCur");
+      const shadeTimeDur = $("shadeTimeDur");
+      const shadeSwipePill = $("shadeSwipePill");
+      let shadeIsOpen = false;
+      let isShadeSeeking = false;
+      let shadeLastArt = "";
+
+      function syncNotificationShade() {
+        const active = getActiveTrack();
+        const artSrc = getCoverSrc(active);
+        if (artSrc !== shadeLastArt) {
+          shadeLastArt = artSrc;
+          shadeDiscImg.src = artSrc;
+        }
+        shadeTitleEl.textContent = active ? active.title : "NOVA MUSIC";
+        if (!active) {
+          shadeSubEl.textContent = "NOVA MUSIC • Ready";
+        } else if (isLooping) {
+          shadeSubEl.textContent = "NOVA MUSIC • Looping";
+        } else if (isPlaying) {
+          shadeSubEl.textContent = "NOVA MUSIC • Playing";
+        } else {
+          shadeSubEl.textContent = "NOVA MUSIC • Paused";
+        }
+        shadePlayIcon.innerHTML = isPlaying
+          ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
+          : '<path d="M8 5.14v14l11-7-11-7z"/>';
+        shadeLoopBtn.classList.toggle("active", isLooping);
+        shadeLoopIcon.innerHTML = isLooping
+          ? '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/>'
+          : '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>';
+        shadeVinylEl.style.transform = `rotate(${rotationDeg}deg)`;
+      }
+
+      function openShade() {
+        syncNotificationShade();
+        updateProgressUI();
+        shadeIsOpen = true;
+        shadeSheetEl.classList.remove("dragging");
+        shadeSheetEl.style.transform = "";
+        shadeBackdropEl.style.transition = "";
+        shadeBackdropEl.style.opacity = "";
+        shadeSheetEl.classList.add("open");
+        shadeSheetEl.setAttribute("aria-hidden", "false");
+        shadeBackdropEl.classList.add("open");
+        shadeSwipePill.textContent = "Swipe up to dismiss";
+      }
+
+      function closeShade() {
+        shadeIsOpen = false;
+        shadeSheetEl.classList.remove("open", "dragging");
+        shadeSheetEl.style.transform = "";
+        shadeBackdropEl.classList.remove("open");
+        shadeBackdropEl.style.transition = "";
+        shadeBackdropEl.style.opacity = "";
+        shadeSheetEl.setAttribute("aria-hidden", "true");
+        shadeSwipePill.textContent = "Swipe up to dismiss";
+      }
+
+      shadePullHandle.addEventListener("click", () => {
+        if (shadeIsOpen) closeShade();
+        else openShade();
+      });
+      shadeBackdropEl.addEventListener("click", closeShade);
+
+      // Top-edge pull-down gesture to open notification shade
+      let topPullActive = false;
+      let topPullStartY = 0;
+      document.addEventListener("pointerdown", (e) => {
+        if (shadeIsOpen || drawerIsOpen || tutorialIsOpen || $("wizard").classList.contains("open")) return;
+        if (e.clientY <= 36 && !e.target.closest("button")) {
+          topPullActive = true;
+          topPullStartY = e.clientY;
+        }
+      });
+      document.addEventListener("pointermove", (e) => {
+        if (!topPullActive) return;
+        if (e.clientY - topPullStartY > 42) {
+          topPullActive = false;
+          openShade();
+        }
+      });
+      document.addEventListener("pointerup", () => { topPullActive = false; });
+      document.addEventListener("pointercancel", () => { topPullActive = false; });
+
+      // Swipe up on the notification shade card to dismiss (No X button)
+      let sDragActive = false;
+      let sStartY = 0;
+      let sStartTime = 0;
+      let sDy = 0;
+      shadeSheetEl.addEventListener("pointerdown", (e) => {
+        if (!shadeIsOpen || e.target.closest("button") || e.target.closest("input")) return;
+        sDragActive = true;
+        sStartY = e.clientY;
+        sStartTime = performance.now();
+        sDy = 0;
+        shadeSheetEl.classList.add("dragging");
+        shadeBackdropEl.style.transition = "none";
+        shadeSheetEl.setPointerCapture?.(e.pointerId);
+      });
+      shadeSheetEl.addEventListener("pointermove", (e) => {
+        if (!sDragActive) return;
+        sDy = Math.min(0, e.clientY - sStartY);
+        const h = shadeSheetEl.offsetHeight || 200;
+        const prog = Math.min(1, Math.abs(sDy) / h);
+        shadeSheetEl.style.transform = `translateY(${sDy}px)`;
+        shadeBackdropEl.style.opacity = String(Math.max(0, 1 - prog));
+        shadeSwipePill.textContent = prog >= 0.30 ? "Release to close" : "Swipe up to dismiss";
+      });
+      function finishShadeDrag() {
+        if (!sDragActive) return;
+        sDragActive = false;
+        const h = shadeSheetEl.offsetHeight || 200;
+        const elapsed = Math.max(16, performance.now() - sStartTime);
+        const vy = sDy / (elapsed / 1000);
+        if (Math.abs(sDy) / h >= 0.30 || vy < -520) {
+          closeShade();
+        } else {
+          openShade();
+        }
+      }
+      shadeSheetEl.addEventListener("pointerup", finishShadeDrag);
+      shadeSheetEl.addEventListener("pointercancel", finishShadeDrag);
+
+      shadePlayBtn.addEventListener("click", () => playBtn.click());
+      shadeLoopBtn.addEventListener("click", () => loopBtn.click());
+      shadeRestartBtn.addEventListener("click", () => restartBtn.click());
+      shadePrevBtn.addEventListener("click", () => {
+        if (tracks.length === 0) return showToast("Open the 3-line menu (≡) and tap + New Music.");
+        const idx = Math.max(0, tracks.findIndex((t) => t.id === activeTrackId));
+        const prevIdx = idx - 1 < 0 ? tracks.length - 1 : idx - 1;
+        loadTrack(tracks[prevIdx], true, 0);
+      });
+      shadeNextBtn.addEventListener("click", () => {
+        if (tracks.length === 0) return showToast("Open the 3-line menu (≡) and tap + New Music.");
+        const idx = Math.max(0, tracks.findIndex((t) => t.id === activeTrackId));
+        loadTrack(tracks[(idx + 1) % tracks.length], true, 0);
+      });
+      shadeSeek.addEventListener("input", () => {
+        isShadeSeeking = true;
+        const dur = Number(shadeSeek.max || 1);
+        const val = Number(shadeSeek.value || 0);
+        const pct = dur > 0 ? Math.min(100, Math.max(0, (val / dur) * 100)) : 0;
+        shadeSeek.style.setProperty("--shade-pct", `${pct.toFixed(2)}%`);
+        shadeTimeCur.textContent = formatTime(val);
+      });
+      shadeSeek.addEventListener("change", () => {
+        audioEl.currentTime = Number(shadeSeek.value || 0);
+        isShadeSeeking = false;
+        updateProgressUI();
+        saveMemory();
+      });
 
       function updateProgressUI() {
         const dur = isFinite(audioEl.duration) && audioEl.duration > 0
           ? audioEl.duration
           : (getActiveTrack()?.durationSec || 0);
-        const cur = isSeeking ? Number(seekSlider.value) : Number(audioEl.currentTime || 0);
+        const cur = isSeeking ? Number(seekSlider.value) : (isShadeSeeking ? Number(shadeSeek.value) : Number(audioEl.currentTime || 0));
         timeCur.textContent = formatTime(cur);
         timeDur.textContent = formatTime(dur);
         seekSlider.max = Math.max(dur, 1);
@@ -2137,6 +2772,12 @@
         const frac = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
         const circumference = 2 * Math.PI * 95;
         progressArc.setAttribute("stroke-dashoffset", String(circumference * (1 - frac)));
+        shadeSeek.max = Math.max(dur, 1);
+        if (!isShadeSeeking) shadeSeek.value = Math.min(cur, dur);
+        shadeSeek.style.setProperty("--shade-pct", `${(frac * 100).toFixed(2)}%`);
+        shadeTimeCur.textContent = formatTime(cur);
+        shadeTimeDur.textContent = formatTime(dur);
+        syncMediaSessionPosition(cur, dur);
       }
 
       function renderLibrary() {
@@ -2405,6 +3046,7 @@
         if (isPlaying) {
           rotationDeg = (rotationDeg + dt * 36) % 360;
           vinylBody.style.transform = `rotate(${rotationDeg}deg)`;
+          if (shadeIsOpen) shadeVinylEl.style.transform = `rotate(${rotationDeg}deg)`;
         }
 
         // Rolling soundwaves inside the big My Music box
@@ -2709,7 +3351,8 @@
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
-          if (tutorialIsOpen) closeTutorial();
+          if (shadeIsOpen) closeShade();
+          else if (tutorialIsOpen) closeTutorial();
           else if (drawerIsOpen) closeDrawer();
         }
       });

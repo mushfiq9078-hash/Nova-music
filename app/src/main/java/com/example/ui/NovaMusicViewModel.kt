@@ -5,22 +5,14 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
-import com.example.data.NovaMusicDatabase
-import com.example.data.PlaybackMemoryStore
 import com.example.data.SelectedAudioMetadata
 import com.example.data.TrackEntity
-import com.example.data.TrackRepository
-import com.example.player.AudioPlayerManager
+import com.example.player.NovaPlaybackEngine
 import com.example.player.PlaybackSnapshot
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -49,179 +41,41 @@ data class AddMusicWizardState(
 
 class NovaMusicViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val database = NovaMusicDatabase.getInstance(application)
-    private val repository = TrackRepository(application, database.trackDao())
-    private val memoryStore = PlaybackMemoryStore(application)
-    private var hasRestoredInitialMemory = false
+    private val engine = NovaPlaybackEngine.get(application)
+    private val repository = engine.repository
 
-    private val _events = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val events: SharedFlow<String> = _events.asSharedFlow()
-
-    private val audioPlayer = AudioPlayerManager(
-        context = application,
-        onTrackCompleted = { handleTrackCompleted() },
-        onPlaybackError = {
-            _events.tryEmit(application.getString(R.string.error_playback_failed))
-        },
-    )
-
-    val playlist: StateFlow<List<TrackEntity>> = repository.playlist.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = emptyList(),
-    )
-
-    val playback: StateFlow<PlaybackSnapshot> = audioPlayer.state
-
-    val currentTrack: StateFlow<TrackEntity?> = combine(playlist, playback) { tracks, snap ->
-        val activeId = snap.activeTrackId
-        tracks.firstOrNull { it.id == activeId } ?: tracks.firstOrNull()
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = null,
-    )
+    val events: SharedFlow<String> = engine.events
+    val playlist: StateFlow<List<TrackEntity>> = engine.playlist
+    val playback: StateFlow<PlaybackSnapshot> = engine.playback
+    val currentTrack: StateFlow<TrackEntity?> = engine.currentTrack
 
     private val _wizardState = MutableStateFlow(AddMusicWizardState())
     val wizardState: StateFlow<AddMusicWizardState> = _wizardState.asStateFlow()
 
-    init {
-        // Restore saved Loop preference immediately
-        val savedMemory = memoryStore.load()
-        audioPlayer.setInitialLooping(savedMemory.isLooping)
-
-        // Observe Room directly so the first emission is the real persisted SQLite rows
-        viewModelScope.launch {
-            repository.playlist.collect { tracks ->
-                val activeId = playback.value.activeTrackId
-                if (tracks.isEmpty()) {
-                    if (activeId != null) {
-                        audioPlayer.stopAndClear()
-                    }
-                    hasRestoredInitialMemory = true
-                } else if (!hasRestoredInitialMemory) {
-                    hasRestoredInitialMemory = true
-                    val rememberedTrack = savedMemory.lastTrackId
-                        ?.let { id -> tracks.firstOrNull { it.id == id } }
-                        ?: tracks.first()
-                    val restorePos = if (rememberedTrack.id == savedMemory.lastTrackId) {
-                        savedMemory.lastPositionMs
-                    } else {
-                        0L
-                    }
-                    audioPlayer.loadTrack(
-                        track = rememberedTrack,
-                        autoPlay = false,
-                        startPositionMs = restorePos,
-                    )
-                } else if (activeId == null || tracks.none { it.id == activeId }) {
-                    val fallbackTrack = tracks.first()
-                    audioPlayer.loadTrack(fallbackTrack, autoPlay = false)
-                    memoryStore.saveTrackAndPosition(fallbackTrack.id, 0L)
-                }
-            }
-        }
-    }
-
     /**
      * Immediately writes the active track ID, current position, and loop toggle to disk.
-     * Called on pause, seek, track switch, loop toggle, ON_STOP, and onCleared.
      */
     fun savePlaybackMemory() {
-        val snap = playback.value
-        memoryStore.saveLooping(snap.isLooping)
-        if (snap.activeTrackId != null) {
-            memoryStore.saveTrackAndPosition(snap.activeTrackId, snap.currentPositionMs)
-        }
+        engine.savePlaybackMemory()
     }
 
-    // --- Playback Controls ---
-
-    fun togglePlayPause() {
-        val tracks = playlist.value
-        if (tracks.isEmpty()) {
-            _events.tryEmit(getApplication<Application>().getString(R.string.hint_add_from_menu))
-            return
-        }
-        val active = currentTrack.value ?: tracks.first()
-        if (playback.value.activeTrackId != active.id || (!playback.value.isPrepared && !playback.value.isPreparing)) {
-            audioPlayer.loadTrack(active, autoPlay = true)
-            memoryStore.saveTrackAndPosition(active.id, 0L)
-        } else {
-            audioPlayer.togglePlayPause()
-            savePlaybackMemory()
-        }
+    fun syncNotification() {
+        engine.syncNotification()
     }
 
-    fun restartTrack() {
-        val active = currentTrack.value ?: run {
-            _events.tryEmit(getApplication<Application>().getString(R.string.hint_add_from_menu))
-            return
-        }
-        if (playback.value.activeTrackId != active.id || !playback.value.isPrepared) {
-            audioPlayer.loadTrack(active, autoPlay = true)
-        } else {
-            audioPlayer.restart()
-        }
-        memoryStore.saveTrackAndPosition(active.id, 0L)
-    }
+    // --- Playback Controls (delegated to shared NovaPlaybackEngine) ---
 
-    fun toggleLoop() {
-        audioPlayer.toggleLoop()
-        memoryStore.saveLooping(playback.value.isLooping)
-    }
+    fun togglePlayPause() = engine.togglePlayPause()
 
-    fun seekTo(positionMs: Long) {
-        audioPlayer.seekTo(positionMs)
-        savePlaybackMemory()
-    }
+    fun restartTrack() = engine.restartTrack()
 
-    fun playTrack(track: TrackEntity) {
-        audioPlayer.loadTrack(track, autoPlay = true)
-        memoryStore.saveTrackAndPosition(track.id, 0L)
-    }
+    fun toggleLoop() = engine.toggleLoop()
 
-    private fun handleTrackCompleted() {
-        val tracks = playlist.value
-        if (tracks.isEmpty()) return
-        if (tracks.size > 1) {
-            val currentIdx = tracks.indexOfFirst { it.id == playback.value.activeTrackId }.coerceAtLeast(0)
-            val nextTrack = tracks[(currentIdx + 1) % tracks.size]
-            audioPlayer.loadTrack(nextTrack, autoPlay = true)
-            memoryStore.saveTrackAndPosition(nextTrack.id, 0L)
-        } else {
-            audioPlayer.seekTo(0L)
-            memoryStore.saveTrackAndPosition(tracks.first().id, 0L)
-        }
-    }
+    fun seekTo(positionMs: Long) = engine.seekTo(positionMs)
 
-    // --- Playlist Management ---
+    fun playTrack(track: TrackEntity) = engine.playTrack(track)
 
-    fun deleteTrack(track: TrackEntity) {
-        viewModelScope.launch {
-            val wasActive = playback.value.activeTrackId == track.id
-            val wasPlaying = playback.value.isPlaying
-            val currentList = playlist.value
-            val nextCandidate = if (wasActive && currentList.size > 1) {
-                val idx = currentList.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
-                currentList[(idx + 1) % currentList.size]
-            } else {
-                null
-            }
-
-            repository.deleteTrack(track)
-
-            if (wasActive) {
-                if (nextCandidate != null) {
-                    audioPlayer.loadTrack(nextCandidate, autoPlay = wasPlaying)
-                    memoryStore.saveTrackAndPosition(nextCandidate.id, 0L)
-                } else {
-                    audioPlayer.stopAndClear()
-                    memoryStore.clearPlayback()
-                }
-            }
-        }
-    }
+    fun deleteTrack(track: TrackEntity) = engine.deleteTrack(track)
 
     // --- Add Music Wizard Flow ---
 
@@ -345,13 +199,12 @@ class NovaMusicViewModel(application: Application) : AndroidViewModel(applicatio
                     title = title,
                     coverImageUri = if (includeCover) current.coverImageUri else null,
                 )
-                memoryStore.saveTrackAndPosition(savedTrack.id, 0L)
                 _wizardState.value = AddMusicWizardState(isOpen = false)
-                // Automatically play the newly added song on the main player
-                audioPlayer.loadTrack(savedTrack, autoPlay = true)
+                // Play via shared engine so notification shade updates immediately too
+                engine.onTrackAdded(savedTrack)
             } catch (_: Exception) {
                 _wizardState.update { it.copy(isSaving = false) }
-                _events.tryEmit(getApplication<Application>().getString(R.string.error_file_copy_failed))
+                engine.emitEvent(getApplication<Application>().getString(R.string.error_file_copy_failed))
             }
         }
     }
@@ -359,6 +212,6 @@ class NovaMusicViewModel(application: Application) : AndroidViewModel(applicatio
     override fun onCleared() {
         savePlaybackMemory()
         super.onCleared()
-        audioPlayer.release()
+        // Do NOT release the shared NovaPlaybackEngine here so background playback keeps running.
     }
 }
