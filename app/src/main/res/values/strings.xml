@@ -2,7 +2,6 @@
     <string name="app_name">Nova Music</string>
     <string name="brand_wordmark">NOVA MUSIC</string>
     <string name="cd_open_menu">Open menu</string>
-    <string name="cd_close_menu">Close menu</string>
     <string name="cd_open_playlist">Open playlist</string>
     <string name="cd_close_wizard">Close Add Music wizard</string>
     <string name="cd_nova_logo">Nova Music logo</string>
@@ -18,12 +17,25 @@
     <string name="cd_remove_cover">Remove selected cover image</string>
     <string name="cd_selected_cover">Selected song cover image</string>
 
-    <!-- Menu -->
+    <!-- Menu & Swipe Tutorial -->
     <string name="menu_add_music">New Music</string>
     <string name="menu_add_music_desc">Import a local audio file</string>
     <string name="menu_tracks_count_zero">0 tracks</string>
     <string name="menu_tracks_count_one">1 track</string>
     <string name="menu_tracks_count_many">%1$d tracks</string>
+    <string name="menu_tutorial_button">TUTORIAL</string>
+    <string name="tutorial_badge">SWIPE TO DISMISS</string>
+    <string name="tutorial_title">সোয়াইপ নির্দেশিকা</string>
+    <string name="tutorial_subtitle">কোনো ক্রস (X) বাটন ছাড়াই মেনু ও পপআপ বন্ধ করুন</string>
+    <string name="tutorial_rule_1">নিচের \'TUTORIAL\' ক্যাপসুল বাটনে ট্যাপ করে যেকোনো সময় ব্যবহারবিধি দেখুন।</string>
+    <string name="tutorial_rule_2">উইন্ডো বা মেনু বন্ধ করতে যেকোনো দিকে (বামে, ডানে, উপরে বা নিচে) দ্রুত সোয়াইপ করুন।</string>
+    <string name="tutorial_rule_3">নির্দিষ্ট সীমানা (Threshold) পার হলে এটি স্বয়ংক্রিয়ভাবে বন্ধ হয়ে যাবে।</string>
+    <string name="tutorial_rule_4">অর্ধেক সোয়াইপ করে ছেড়ে দিলে উইন্ডোটি আবার আগের জায়গায় ফিরে আসবে।</string>
+    <string name="tutorial_status_idle">বন্ধ করতে যেকোনো দিকে সোয়াইপ করুন</string>
+    <string name="tutorial_status_release">অটো-ক্লোজ করতে ছেড়ে দিন</string>
+    <string name="tutorial_status_snap">আগের জায়গায় ফিরে যাবে</string>
+    <string name="drawer_swipe_hint_idle">Swipe left to dismiss</string>
+    <string name="drawer_swipe_hint_release">Release to close</string>
 
     <!-- Player -->
     <string name="status_playing">PLAYING</string>

@@ -48,6 +48,7 @@ import com.example.ui.screens.AddMusicWizardScreen
 import com.example.ui.screens.NovaDrawerContent
 import com.example.ui.screens.PermissionSettingsDialog
 import com.example.ui.screens.PlayerScreen
+import com.example.ui.screens.SwipeTutorialOverlay
 import com.example.ui.theme.NovaMusicTheme
 import com.example.ui.theme.NovaRedPrimary
 import com.example.ui.theme.NovaWhite
@@ -97,6 +98,7 @@ private fun NovaMusicApp(
     var isPermanentlyDenied by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
     var openWizardOnResumeIfGranted by remember { mutableStateOf(false) }
+    var showTutorialOverlay by remember { mutableStateOf(false) }
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -168,13 +170,15 @@ private fun NovaMusicApp(
     Box(modifier = Modifier.fillMaxSize()) {
         ModalNavigationDrawer(
             drawerState = drawerState,
-            gesturesEnabled = !wizardState.isOpen,
+            gesturesEnabled = !wizardState.isOpen && !showTutorialOverlay,
             drawerContent = {
                 NovaDrawerContent(
                     trackCount = playlist.size,
+                    drawerState = drawerState,
                     onNewMusic = handleNewMusicClick,
-                    onCloseDrawer = {
+                    onOpenTutorial = {
                         coroutineScope.launch { drawerState.close() }
+                        showTutorialOverlay = true
                     },
                 )
             },
@@ -211,6 +215,16 @@ private fun NovaMusicApp(
                 onNext = viewModel::onWizardNext,
                 onSkip = viewModel::onWizardSkip,
                 onClose = viewModel::closeAddMusicWizard,
+            )
+        }
+
+        AnimatedVisibility(
+            visible = showTutorialOverlay,
+            enter = fadeIn(tween(220)),
+            exit = fadeOut(tween(180)),
+        ) {
+            SwipeTutorialOverlay(
+                onDismiss = { showTutorialOverlay = false },
             )
         }
 
